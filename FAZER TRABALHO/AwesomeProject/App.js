@@ -1,20 +1,23 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useState } from 'react';
+import { Button, Text, View } from 'react-native';
 
-export default function App() {
+export default function LeitorQR() {
+  const [permission, requestPermission] = useCameraPermissions();
+  const [lido, setLido] = useState(null);
+
+  if (!permission?.granted)
+    return <Button title="Permitir câmera" onPress={requestPermission} />;
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
+    <View style={{ flex: 1 }}>
+      <CameraView
+        style={{ flex: 1 }}
+        barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+        onBarcodeScanned={lido ? undefined : ({ data }) => setLido(data)}
+      />
+      {lido && <Text>Conteúdo: {lido}</Text>}
+      {lido && <Button title="Ler outro" onPress={() => setLido(null)} />}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
